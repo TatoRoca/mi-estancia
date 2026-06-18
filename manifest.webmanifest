@@ -1,0 +1,16 @@
+{
+  "name": "Mi Estancia · Ganadería Inteligente",
+  "short_name": "Mi Estancia",
+  "description": "Vea sus animales, el riego y los pastos desde el celular. Funciona sin internet.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2E7D46",
+  "theme_color": "#2E7D46",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

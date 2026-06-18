@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#2E7D46" />
+<title>Mi Estancia</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Mi Estancia" />
+<style>
+/* ============================================================================
+   MI ESTANCIA — App del productor (PWA offline-first)
+   Funciona sin internet. Solo actualiza cuando hay datos móviles o WiFi.
+   Una solución Noxis AI.
+   ============================================================================ */
+:root{
+  --bg:#F4F1E8; --card:#FFFFFF; --card-2:#FAF8F1; --line:#E6E0CF; --line-2:#D6CFB9;
+  --txt:#23302A; --txt-2:#5A675F; --muted:#86927F;
+  --green:#2E7D46; --green-d:#1F6235; --green-soft:#E7F2E9; --green-soft-2:#D6EBDB;
+  --amber:#C9851B; --amber-soft:#FBEFD6; --red:#C4392B; --red-soft:#FBE3DF;
+  --blue:#2C76B8; --blue-soft:#E1EEF8; --violet:#7A57C2; --violet-soft:#EEE7FA; --gray:#8A968C;
+  --fd:'Nunito',-apple-system,system-ui,'Segoe UI',sans-serif;
+  --fu:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,Roboto,sans-serif;
+  --sh:0 1px 2px rgba(35,48,42,.05), 0 6px 18px rgba(35,48,42,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{ font-family:var(--fu); color:var(--txt); background:#cfd6cb; -webkit-font-smoothing:antialiased;
+  display:flex; align-items:center; justify-content:center; min-height:100dvh; }
+/* En escritorio: marco de celular. En celular real: pantalla completa. */
+.phone{ position:relative; width:100%; max-width:440px; height:100dvh; max-height:940px; background:var(--bg);
+  display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 70px rgba(0,0,0,.35); }
+@media(min-width:480px){ .phone{ border-radius:40px; height:92dvh; border:11px solid #1c2620; } body{ padding:18px } }
+
+/* ===== barra de estado (conexión) ===== */
+.statebar{ flex:0 0 auto; background:var(--green); color:#fff; padding:calc(env(safe-area-inset-top) + 12px) 18px 12px; }
+.statebar .top{ display:flex; align-items:center; gap:11px }
+.statebar .logo{ width:38px;height:38px;border-radius:11px; background:rgba(255,255,255,.16); flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center }
+.statebar .logo svg{ width:23px;height:23px }
+.statebar .nm{ flex:1; min-width:0 }
+.statebar .nm b{ font-family:var(--fd); font-weight:800; font-size:18px; display:block; line-height:1.1 }
+.statebar .nm span{ font-size:12.5px; color:#d6ecdb }
+.statebar .refresh{ width:40px;height:40px;border-radius:12px; background:rgba(255,255,255,.16); border:none; color:#fff;
+  display:flex;align-items:center;justify-content:center; cursor:pointer; flex:0 0 auto }
+.statebar .refresh svg{ width:21px;height:21px }
+.statebar .refresh.spin svg{ animation:spin 1s linear infinite }
+@keyframes spin{ to{ transform:rotate(360deg) } }
+.connbar{ margin-top:11px; display:flex; align-items:center; gap:9px; font-size:13px; font-weight:600;
+  background:rgba(255,255,255,.14); border-radius:11px; padding:9px 13px }
+.connbar .dot{ width:10px;height:10px;border-radius:50%; flex:0 0 auto }
+.connbar.on .dot{ background:#8FE6A6; box-shadow:0 0 0 3px rgba(143,230,166,.3) }
+.connbar.off{ background:rgba(0,0,0,.18) }
+.connbar.off .dot{ background:#E7C26B }
+.connbar small{ margin-left:auto; color:#e6f3e9; font-weight:600 }
+
+/* ===== contenido ===== */
+.scroll{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:16px 15px 22px; }
+.scroll::-webkit-scrollbar{width:0}
+.view{ display:none } .view.on{ display:block; animation:fade .3s ease }
+@keyframes fade{ from{opacity:0; transform:translateY(8px)} to{opacity:1} }
+
+.h{ font-family:var(--fd); font-weight:800; font-size:20px; margin:4px 2px 13px; }
+.h small{ display:block; font-family:var(--fu); font-weight:500; font-size:13px; color:var(--txt-2); margin-top:2px }
+
+.card{ background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--sh); margin-bottom:14px; overflow:hidden }
+.card.pad{ padding:16px 17px }
+
+/* resumen del día */
+.sum-head{ display:flex; align-items:center; gap:12px; padding:15px 17px; background:var(--green-soft); border-bottom:1px solid var(--green-soft-2) }
+.sum-head .ava{ width:42px;height:42px;border-radius:13px; background:var(--green); color:#fff; flex:0 0 auto; display:flex;align-items:center;justify-content:center }
+.sum-head .ava svg{ width:24px;height:24px }
+.sum-head b{ font-family:var(--fd); font-weight:800; font-size:17px; display:block }
+.sum-head span{ font-size:12.5px; color:var(--green-d); font-weight:600 }
+.sum-body{ padding:14px 17px 6px }
+.sum-body .ln{ display:flex; gap:11px; margin-bottom:13px; align-items:flex-start; font-size:15.5px; line-height:1.5 }
+.sum-body .ln .pi{ font-size:19px; flex:0 0 auto }
+.sum-body .ln b{ font-weight:800 }
+.sum-body .ln .r{ color:var(--red); font-weight:700 } .sum-body .ln .a{ color:var(--amber); font-weight:700 } .sum-body .ln .g{ color:var(--green-d); font-weight:700 }
+
+/* tarjetas KPI grandes */
+.kpis{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px }
+.kpi{ background:var(--card); border:1px solid var(--line); border-radius:17px; padding:15px 16px; box-shadow:var(--sh); display:flex; align-items:center; gap:13px }
+.kpi .ic{ width:46px;height:46px;border-radius:13px; flex:0 0 auto; display:flex;align-items:center;justify-content:center }
+.kpi .ic svg{ width:25px;height:25px }
+.kpi.g .ic{ background:var(--green-soft); color:var(--green) } .kpi.r .ic{ background:var(--red-soft); color:var(--red) }
+.kpi.v .ic{ background:var(--violet-soft); color:var(--violet) } .kpi.b .ic{ background:var(--blue-soft); color:var(--blue) }
+.kpi .val{ font-family:var(--fd); font-weight:900; font-size:27px; line-height:1 }
+.kpi .lab{ font-size:12.5px; color:var(--txt-2); margin-top:3px; font-weight:600; line-height:1.2 }
+
+/* lista de atención / animales */
+.row{ display:flex; gap:13px; padding:14px 15px; align-items:center; border-bottom:1px solid var(--line) }
+.row:last-child{ border-bottom:none }
+.row .ai{ width:46px;height:46px;border-radius:13px; flex:0 0 auto; display:flex;align-items:center;justify-content:center; font-size:23px }
+.row.red .ai{ background:var(--red-soft) } .row.amber .ai{ background:var(--amber-soft) }
+.row.violet .ai{ background:var(--violet-soft) } .row.blue .ai{ background:var(--blue-soft) } .row.green .ai{ background:var(--green-soft) }
+.row .tx{ flex:1; min-width:0 }
+.row .tx .t{ font-family:var(--fd); font-weight:800; font-size:15.5px; line-height:1.2 }
+.row .tx .d{ font-size:13px; color:var(--txt-2); margin-top:2px; line-height:1.35 }
+.row .tx .m{ font-size:12.5px; color:var(--green-d); margin-top:5px; font-weight:700 }
+.row .badge{ font-size:11.5px; font-weight:800; font-family:var(--fd); padding:6px 11px; border-radius:10px; white-space:nowrap; align-self:flex-start }
+.badge.r{ background:var(--red);color:#fff } .badge.a{ background:var(--amber);color:#fff } .badge.v{ background:var(--violet);color:#fff }
+.badge.b{ background:var(--blue);color:#fff } .badge.g{ background:var(--green);color:#fff }
+
+/* animal row con estado */
+.arow{ display:flex; gap:13px; padding:13px 15px; align-items:center; border-bottom:1px solid var(--line) }
+.arow:last-child{ border-bottom:none }
+.arow .num{ width:44px;height:44px;border-radius:50%; flex:0 0 auto; display:flex;align-items:center;justify-content:center;
+  font-family:var(--fd); font-weight:800; font-size:15px; color:#fff }
+.arow .info{ flex:1; min-width:0 } .arow .info .t{ font-family:var(--fd); font-weight:800; font-size:15.5px }
+.arow .info .d{ font-size:13px; color:var(--txt-2); margin-top:1px }
+.arow .est{ font-size:13px; font-weight:800; font-family:var(--fd); text-align:right; white-space:nowrap }
+
+/* sensores / pastos */
+.sen{ background:var(--card); border:1px solid var(--line); border-radius:17px; padding:16px 17px; box-shadow:var(--sh); margin-bottom:13px }
+.sen .top{ display:flex; align-items:center; justify-content:space-between }
+.sen .top b{ font-family:var(--fd); font-size:16px; font-weight:800 }
+.sen .tag{ font-size:12.5px; font-weight:800; font-family:var(--fd); padding:5px 11px; border-radius:10px }
+.sen .tag.ok{ background:var(--green-soft); color:var(--green-d) } .sen .tag.dry{ background:var(--amber-soft); color:var(--amber) }
+.sen .big{ font-family:var(--fd); font-weight:900; font-size:28px; margin:9px 0 3px }
+.sen .big .u{ font-size:14px; color:var(--txt-2); font-weight:700 }
+.gauge{ height:11px; border-radius:7px; background:var(--line); overflow:hidden; margin-top:5px }
+.gauge i{ display:block; height:100%; border-radius:7px; background:var(--green) }
+.gauge.dry i{ background:var(--amber) }
+.sen .note{ font-size:13px; color:var(--txt-2); margin-top:10px; font-weight:600 }
+.pasto-bar{ display:flex; gap:5px; margin-top:11px; height:30px }
+.pasto-bar i{ flex:1; border-radius:5px }
+.explain{ background:var(--blue-soft); border:1px solid #c4ddf0; border-radius:14px; padding:13px 15px; font-size:13.5px;
+  color:#234b6b; display:flex; gap:10px; align-items:flex-start; font-weight:500; margin-bottom:6px }
+
+/* ===== barra de pestañas abajo ===== */
+.nav{ flex:0 0 auto; display:flex; background:var(--card); border-top:1px solid var(--line);
+  padding:8px 6px calc(env(safe-area-inset-bottom) + 8px); }
+.nav button{ flex:1; background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:6px 2px; color:var(--muted); font-family:var(--fd); font-weight:700; font-size:11.5px; border-radius:13px }
+.nav button .em{ font-size:23px; line-height:1; filter:grayscale(.4); opacity:.75 }
+.nav button.on{ color:var(--green) } .nav button.on .em{ filter:none; opacity:1 }
+
+/* aviso instalar */
+.install{ position:absolute; left:12px; right:12px; bottom:84px; background:#23302A; color:#fff; border-radius:16px;
+  padding:14px 16px; display:none; align-items:center; gap:13px; box-shadow:0 14px 30px rgba(0,0,0,.4); z-index:30 }
+.install.show{ display:flex; animation:fade .3s ease }
+.install .tx{ flex:1; font-size:13.5px; line-height:1.4 } .install .tx b{ font-family:var(--fd) }
+.install button{ background:var(--green); color:#fff; border:none; font-family:var(--fd); font-weight:800; font-size:13.5px;
+  padding:10px 15px; border-radius:11px; cursor:pointer; white-space:nowrap }
+.install .x{ background:none; padding:6px; color:#9fb0a4; font-size:18px }
+
+.toast{ position:absolute; left:50%; bottom:90px; transform:translateX(-50%) translateY(20px); background:#23302A; color:#fff;
+  padding:11px 18px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; transition:.3s; z-index:40; pointer-events:none; white-space:nowrap }
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0) }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ===== barra superior con estado de conexión ===== -->
+  <div class="statebar">
+    <div class="top">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11c0-3 2-5 5-5 1.5 0 2.5.6 3 1.5C12.5 6.6 13.5 6 15 6c3 0 5 2 5 5 0 4-4 7-8 7s-8-3-8-7Z"/><path d="M9 9.5v.01M15 9.5v.01M10.5 14c.8.7 2.2.7 3 0"/></svg></div>
+      <div class="nm"><b>Mi Estancia</b><span>La Querencia</span></div>
+      <button class="refresh" id="refresh" title="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 3v5h-5"/></svg></button>
+    </div>
+    <div class="connbar on" id="connbar">
+      <span class="dot"></span>
+      <span id="conntext">Conectando…</span>
+      <small id="conntime"></small>
+    </div>
+  </div>
+
+  <!-- ===== contenido ===== -->
+  <div class="scroll">
+
+    <!-- HOY -->
+    <section class="view on" data-view="hoy">
+      <div class="h">Hoy <small id="fecha-hoy"></small></div>
+      <div class="kpis">
+        <div class="kpi g"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><div><div class="val" id="kp-bien">—</div><div class="lab">Animales bien</div></div></div>
+        <div class="kpi r"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5M12 17v.01"/></svg></div><div><div class="val" id="kp-aten">—</div><div class="lab">Necesitan atención</div></div></div>
+        <div class="kpi v"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/></svg></div><div><div class="val" id="kp-celo">—</div><div class="lab">Vacas en celo</div></div></div>
+        <div class="kpi b"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M5 9l2.5 2.5M2 16h4"/><circle cx="12" cy="14" r="3.2"/></svg></div><div><div class="val" id="kp-tot">—</div><div class="lab">Total con collar</div></div></div>
+      </div>
+      <div class="card">
+        <div class="sum-head">
+          <div class="ava"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-4.1A8.4 8.4 0 1 1 21 11.5Z"/></svg></div>
+          <div><b>Resumen de hoy</b><span>como le llega a su WhatsApp</span></div>
+        </div>
+        <div class="sum-body" id="sum-body"></div>
+      </div>
+    </section>
+
+    <!-- ANIMALES -->
+    <section class="view" data-view="animales">
+      <div class="h">Lo que necesita su atención <small>tóquelo para ver el detalle</small></div>
+      <div class="card" id="aten-list"></div>
+      <div class="h" style="margin-top:18px">Todos los animales</div>
+      <div class="card" id="herd-list"></div>
+    </section>
+
+    <!-- RIEGO -->
+    <section class="view" data-view="riego">
+      <div class="h">Riego y suelo <small>los sensores miden la humedad de la tierra solos</small></div>
+      <div id="lotes-list"></div>
+      <div class="explain"><span>💡</span><div>La app le avisa <b>qué lote regar y cuándo</b>. Así no gasta agua ni combustible regando donde no hace falta.</div></div>
+    </section>
+
+    <!-- PASTOS -->
+    <section class="view" data-view="pastos">
+      <div class="h">Estado de los pastos <small>visto desde el satélite</small></div>
+      <div id="pastos-list"></div>
+      <div class="explain"><span>💡</span><div>El color le dice dónde el pasto está <b>verde y sano</b> y dónde está <b>gastado</b>, sin recorrer todo el campo. Útil para decidir a qué potrero mover los animales.</div></div>
+    </section>
+
+  </div>
+
+  <!-- aviso instalar -->
+  <div class="install" id="install">
+    <div class="tx"><b>Instale la app</b> en su celular para abrirla sin internet.</div>
+    <button id="install-btn">Instalar</button>
+    <button class="x" id="install-x">✕</button>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <!-- ===== pestañas ===== -->
+  <nav class="nav">
+    <button class="on" data-tab="hoy"><span class="em">📋</span>Hoy</button>
+    <button data-tab="animales"><span class="em">🐄</span>Animales</button>
+    <button data-tab="riego"><span class="em">💧</span>Riego</button>
+    <button data-tab="pastos"><span class="em">🌱</span>Pastos</button>
+  </nav>
+</div>
+
+<script>
+/* ============================================================================
+   Lógica offline-first
+   - El "armazón" de la app lo guarda el navegador (service worker) → abre sin internet.
+   - Los datos se guardan en el celular (localStorage). Si NO hay señal, muestra
+     los últimos datos guardados. Solo cuando HAY señal, baja datos nuevos.
+   ============================================================================ */
+const stLabel={ok:'Está bien',celo:'En celo',alerta:'Atención urgente',parto:'Por parir',fuera:'Fuera del campo'};
+const stColor={ok:'#2E7D46',celo:'#7A57C2',alerta:'#C4392B',parto:'#C9851B',fuera:'#C4392B'};
+
+/* datos de respaldo embebidos (por si nunca hubo señal todavía) */
+const DEFAULT={
+  clima:{temp:31,desc:'Soleado'},
+  kpis:{bien:209,aten:3,celo:11,total:214},
+  resumen:[
+    {pi:'👋',h:'Buenos días. Hoy <b>209</b> de sus 214 animales están bien.'},
+    {pi:'🔴',h:'<span class="r">La vaca N.º 47</span> lleva <b>5 horas sin moverse</b>. Podría estar enferma — conviene ir a verla hoy.'},
+    {pi:'🟠',h:'<span class="a">La vaca N.º 318</span> está <b>por parir</b> (en unas 6 a 10 horas). Avise al encargado.'},
+    {pi:'🟣',h:'<span class="g">Las vacas N.º 112 y 177</span> están <b>en celo</b>. Buen momento para inseminar.'},
+    {pi:'🔴',h:'<span class="r">La vaquillona N.º 221</span> salió del alambrado, está cerca de la ruta.'},
+    {pi:'💧',h:'El Lote de Soja A está <b>seco</b> y conviene regarlo hoy.'}
+  ],
+  atencion:[
+    {k:'red',ic:'🔴',t:'Vaca N.º 47 sin moverse',d:'5 horas quieta en el Potrero Norte. Puede estar enferma.',m:'👉 Ir a revisar hoy',badge:'Urgente',b:'r'},
+    {k:'amber',ic:'🟠',t:'Vaca N.º 318 por parir',d:'Inquieta y apartada. Pariría en 6 a 10 horas.',m:'👉 Avisar al encargado',badge:'Atención',b:'a'},
+    {k:'red',ic:'🔴',t:'Vaquillona N.º 221 fuera del campo',d:'Cruzó el alambrado, está cerca de la ruta.',m:'👉 Ir a buscarla',badge:'Urgente',b:'r'},
+    {k:'violet',ic:'🟣',t:'Vaca N.º 112 en celo',d:'Buen momento para inseminar.',m:'👉 Hoy',badge:'Celo',b:'v'},
+    {k:'blue',ic:'💧',t:'Lote de Soja A está seco',d:'Conviene regar hoy a la tarde.',m:'👉 Regar',badge:'Riego',b:'b'}
+  ],
+  animales:[
+    {id:'47',nm:'Vaca Campera',st:'alerta',act:'5 horas sin moverse'},
+    {id:'112',nm:'Vaca Pintada',st:'celo',act:'señales de celo'},
+    {id:'318',nm:'Vaca Lucero',st:'parto',act:'a punto de parir'},
+    {id:'221',nm:'Vaquillona',st:'fuera',act:'salió del alambrado'},
+    {id:'177',nm:'Vaca Canela',st:'celo',act:'señales de celo'},
+    {id:'203',nm:'Toro Imperial',st:'ok',act:'pastando tranquilo'},
+    {id:'56',nm:'Vaca Morena',st:'ok',act:'rumiando'},
+    {id:'89',nm:'Vaca Estrella',st:'ok',act:'tomando agua'},
+    {id:'134',nm:'Vaca Negra',st:'ok',act:'pastando tranquila'},
+    {id:'12',nm:'Toro Relámpago',st:'ok',act:'caminando'}
+  ],
+  lotes:[
+    {n:'Lote de Soja A',s:31,dry:true,note:'Está seco. Conviene regar hoy a la tarde.'},
+    {n:'Lote de Soja B',s:48,dry:false,note:'Bien. No necesita riego.'},
+    {n:'Lote de Maíz',s:29,dry:true,note:'Bajo. Regar mañana temprano.'},
+    {n:'Pasto del Norte',s:52,dry:false,note:'Bien húmedo después de la lluvia.'}
+  ],
+  pastos:[
+    {n:'Pasto del Norte',lab:'Sano y verde',col:'#2E7D46',cells:[1,1,1,.9,1,1,.9,1]},
+    {n:'Pasto del Sur',lab:'Regular',col:'#7BB661',cells:[.9,.7,.9,.6,.8,.7,.6,.8]},
+    {n:'Potrero Este',lab:'Empezando a gastarse',col:'#C9851B',cells:[.6,.5,.7,.4,.6,.5,.4,.6]},
+    {n:'Reserva Oeste',lab:'Gastado — descansarlo',col:'#C4392B',cells:[.4,.3,.5,.2,.4,.3,.2,.3]}
+  ]
+};
+
+/* ---- pintar la pantalla con un set de datos ---- */
+function render(D){
+  document.getElementById('kp-bien').textContent=D.kpis.bien;
+  document.getElementById('kp-aten').textContent=D.kpis.aten;
+  document.getElementById('kp-celo').textContent=D.kpis.celo;
+  document.getElementById('kp-tot').textContent=D.kpis.total;
+  document.getElementById('sum-body').innerHTML=D.resumen.map(l=>`<div class="ln"><span class="pi">${l.pi}</span><span>${l.h}</span></div>`).join('');
+  document.getElementById('aten-list').innerHTML=D.atencion.map(a=>`
+    <div class="row ${a.k}"><div class="ai">${a.ic}</div>
+      <div class="tx"><div class="t">${a.t}</div><div class="d">${a.d}</div><div class="m">${a.m}</div></div>
+      <span class="badge ${a.b}">${a.badge}</span></div>`).join('');
+  document.getElementById('herd-list').innerHTML=D.animales.map(a=>`
+    <div class="arow"><div class="num" style="background:${stColor[a.st]}">${a.id}</div>
+      <div class="info"><div class="t">N.º ${a.id} · ${a.nm}</div><div class="d">${a.act}</div></div>
+      <div class="est" style="color:${stColor[a.st]}">${stLabel[a.st]}</div></div>`).join('');
+  document.getElementById('lotes-list').innerHTML=D.lotes.map(l=>`
+    <div class="sen"><div class="top"><b>${l.n}</b><span class="tag ${l.dry?'dry':'ok'}">${l.dry?'Seco':'Bien'}</span></div>
+      <div class="big">${l.s}<span class="u">% de humedad</span></div>
+      <div class="gauge ${l.dry?'dry':''}"><i style="width:${l.s}%"></i></div>
+      <div class="note">${l.note}</div></div>`).join('');
+  document.getElementById('pastos-list').innerHTML=D.pastos.map(z=>{
+    const bar=z.cells.map(v=>{const c=v>=.85?'#2E7D46':v>=.65?'#7BB661':v>=.45?'#C9851B':'#C4392B';return `<i style="background:${c}"></i>`}).join('');
+    return `<div class="sen"><div class="top"><b>${z.n}</b><span class="tag" style="background:${z.col}22;color:${z.col}">${z.lab}</span></div>
+      <div class="pasto-bar">${bar}</div><div class="note">Cada cuadrito es un pedazo de ese potrero visto desde arriba.</div></div>`;
+  }).join('');
+}
+
+/* ---- fecha en español ---- */
+const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function fechaLarga(d){ return `${dias[d.getDay()]} ${d.getDate()} de ${meses[d.getMonth()]}`; }
+function horaCorta(d){ const p=n=>String(n).padStart(2,'0'); return `${p(d.getHours())}:${p(d.getMinutes())}`; }
+document.getElementById('fecha-hoy').textContent=fechaLarga(new Date());
+
+/* ---- estado de conexión ---- */
+function setConn(online, lastISO){
+  const bar=document.getElementById('connbar'), txt=document.getElementById('conntext'), tm=document.getElementById('conntime');
+  if(online){
+    bar.className='connbar on'; txt.textContent='Conectado · datos al día';
+  }else{
+    bar.className='connbar off'; txt.textContent='Sin internet · mostrando últimos datos';
+  }
+  if(lastISO){ const d=new Date(lastISO); tm.textContent='actualizado '+fechaCorta(d); }
+}
+function fechaCorta(d){
+  const hoy=new Date(); const mismo=d.toDateString()===hoy.toDateString();
+  return (mismo?'hoy':`${d.getDate()}/${d.getMonth()+1}`)+' '+horaCorta(d);
+}
+
+/* ---- cargar datos: guardados primero, luego intentar bajar nuevos ---- */
+function cargarGuardado(){
+  try{
+    const raw=localStorage.getItem('datos'); const last=localStorage.getItem('actualizado');
+    if(raw){ render(JSON.parse(raw)); setConn(navigator.onLine, last); return true; }
+  }catch(e){}
+  render(DEFAULT); setConn(navigator.onLine, null); return false;
+}
+
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+
+let bajando=false;
+async function actualizar(manual){
+  if(bajando) return;
+  if(!navigator.onLine){
+    setConn(false, localStorage.getItem('actualizado'));
+    if(manual) toast('Sin internet. Le aviso cuando vuelva la señal.');
+    return;
+  }
+  bajando=true; const btn=document.getElementById('refresh'); btn.classList.add('spin');
+  try{
+    const res=await fetch('datos.json?t='+Date.now(), {cache:'no-store'});
+    if(!res.ok) throw 0;
+    const D=await res.json();
+    render(D);
+    const nowISO=new Date().toISOString();
+    localStorage.setItem('datos', JSON.stringify(D));
+    localStorage.setItem('actualizado', nowISO);
+    setConn(true, nowISO);
+    if(manual) toast('Datos actualizados ✓');
+  }catch(e){
+    setConn(navigator.onLine, localStorage.getItem('actualizado'));
+    if(manual) toast('No se pudo actualizar. Reintente con señal.');
+  }finally{
+    bajando=false; document.getElementById('refresh').classList.remove('spin');
+  }
+}
+
+/* arranque: mostrar lo guardado YA (sin esperar red), luego intentar bajar */
+cargarGuardado();
+actualizar(false);
+
+document.getElementById('refresh').onclick=()=>actualizar(true);
+window.addEventListener('online', ()=>{ toast('¡Volvió la señal! Actualizando…'); actualizar(false); });
+window.addEventListener('offline', ()=>setConn(false, localStorage.getItem('actualizado')));
+
+/* ---- pestañas ---- */
+document.querySelectorAll('.nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    const v=b.dataset.tab;
+    document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.dataset.view===v));
+    document.querySelector('.scroll').scrollTop=0;
+  };
+});
+
+/* ---- service worker: hace que la app abra sin internet ---- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+/* ---- botón instalar (Android/Chrome) ---- */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e;
+  if(!localStorage.getItem('install-no')) document.getElementById('install').classList.add('show'); });
+document.getElementById('install-btn').onclick=async()=>{
+  document.getElementById('install').classList.remove('show');
+  if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; }
+};
+document.getElementById('install-x').onclick=()=>{ document.getElementById('install').classList.remove('show'); localStorage.setItem('install-no','1'); };
+</script>
+</body>
+</html>

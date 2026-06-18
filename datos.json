@@ -1,0 +1,43 @@
+{
+  "clima": { "temp": 31, "desc": "Soleado" },
+  "kpis": { "bien": 209, "aten": 3, "celo": 11, "total": 214 },
+  "resumen": [
+    { "pi": "👋", "h": "Buenos días. Hoy <b>209</b> de sus 214 animales están bien." },
+    { "pi": "🔴", "h": "<span class=\"r\">La vaca N.º 47</span> lleva <b>5 horas sin moverse</b>. Podría estar enferma — conviene ir a verla hoy." },
+    { "pi": "🟠", "h": "<span class=\"a\">La vaca N.º 318</span> está <b>por parir</b> (en unas 6 a 10 horas). Avise al encargado." },
+    { "pi": "🟣", "h": "<span class=\"g\">Las vacas N.º 112 y 177</span> están <b>en celo</b>. Buen momento para inseminar." },
+    { "pi": "🔴", "h": "<span class=\"r\">La vaquillona N.º 221</span> salió del alambrado, está cerca de la ruta." },
+    { "pi": "💧", "h": "El Lote de Soja A está <b>seco</b> y conviene regarlo hoy." }
+  ],
+  "atencion": [
+    { "k": "red", "ic": "🔴", "t": "Vaca N.º 47 sin moverse", "d": "5 horas quieta en el Potrero Norte. Puede estar enferma.", "m": "👉 Ir a revisar hoy", "badge": "Urgente", "b": "r" },
+    { "k": "amber", "ic": "🟠", "t": "Vaca N.º 318 por parir", "d": "Inquieta y apartada. Pariría en 6 a 10 horas.", "m": "👉 Avisar al encargado", "badge": "Atención", "b": "a" },
+    { "k": "red", "ic": "🔴", "t": "Vaquillona N.º 221 fuera del campo", "d": "Cruzó el alambrado, está cerca de la ruta.", "m": "👉 Ir a buscarla", "badge": "Urgente", "b": "r" },
+    { "k": "violet", "ic": "🟣", "t": "Vaca N.º 112 en celo", "d": "Buen momento para inseminar.", "m": "👉 Hoy", "badge": "Celo", "b": "v" },
+    { "k": "blue", "ic": "💧", "t": "Lote de Soja A está seco", "d": "Conviene regar hoy a la tarde.", "m": "👉 Regar", "badge": "Riego", "b": "b" }
+  ],
+  "animales": [
+    { "id": "47", "nm": "Vaca Campera", "st": "alerta", "act": "5 horas sin moverse" },
+    { "id": "112", "nm": "Vaca Pintada", "st": "celo", "act": "señales de celo" },
+    { "id": "318", "nm": "Vaca Lucero", "st": "parto", "act": "a punto de parir" },
+    { "id": "221", "nm": "Vaquillona", "st": "fuera", "act": "salió del alambrado" },
+    { "id": "177", "nm": "Vaca Canela", "st": "celo", "act": "señales de celo" },
+    { "id": "203", "nm": "Toro Imperial", "st": "ok", "act": "pastando tranquilo" },
+    { "id": "56", "nm": "Vaca Morena", "st": "ok", "act": "rumiando" },
+    { "id": "89", "nm": "Vaca Estrella", "st": "ok", "act": "tomando agua" },
+    { "id": "134", "nm": "Vaca Negra", "st": "ok", "act": "pastando tranquila" },
+    { "id": "12", "nm": "Toro Relámpago", "st": "ok", "act": "caminando" }
+  ],
+  "lotes": [
+    { "n": "Lote de Soja A", "s": 31, "dry": true, "note": "Está seco. Conviene regar hoy a la tarde." },
+    { "n": "Lote de Soja B", "s": 48, "dry": false, "note": "Bien. No necesita riego." },
+    { "n": "Lote de Maíz", "s": 29, "dry": true, "note": "Bajo. Regar mañana temprano." },
+    { "n": "Pasto del Norte", "s": 52, "dry": false, "note": "Bien húmedo después de la lluvia." }
+  ],
+  "pastos": [
+    { "n": "Pasto del Norte", "lab": "Sano y verde", "col": "#2E7D46", "cells": [1, 1, 1, 0.9, 1, 1, 0.9, 1] },
+    { "n": "Pasto del Sur", "lab": "Regular", "col": "#7BB661", "cells": [0.9, 0.7, 0.9, 0.6, 0.8, 0.7, 0.6, 0.8] },
+    { "n": "Potrero Este", "lab": "Empezando a gastarse", "col": "#C9851B", "cells": [0.6, 0.5, 0.7, 0.4, 0.6, 0.5, 0.4, 0.6] },
+    { "n": "Reserva Oeste", "lab": "Gastado — descansarlo", "col": "#C4392B", "cells": [0.4, 0.3, 0.5, 0.2, 0.4, 0.3, 0.2, 0.3] }
+  ]
+}

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#2E7D46" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<title>Ganadería Inteligente · Estancia La Querencia</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================================
+   GANADERÍA INTELIGENTE — demo de venta (versión clara y sencilla)
+   Pensada para productores del campo. Single-file · offline · Noxis AI.
+   ============================================================================ */
+:root{
+  --bg:#F4F1E8; --bg-2:#EFEBDD; --card:#FFFFFF; --card-2:#FAF8F1;
+  --line:#E2DCCB; --line-2:#D6CFB9;
+  --txt:#23302A; --txt-2:#5A675F; --muted:#82907F;
+  --green:#2E7D46; --green-d:#1F6235; --green-soft:#E7F2E9; --green-soft-2:#D6EBDB;
+  --amber:#C9851B; --amber-soft:#FBEFD6; --red:#C4392B; --red-soft:#FBE3DF;
+  --blue:#2C76B8; --blue-soft:#E1EEF8; --violet:#7A57C2; --violet-soft:#EEE7FA;
+  --fd:'Nunito', ui-rounded, system-ui, sans-serif;
+  --fu:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --r:18px; --r-s:13px;
+  --sh:0 1px 2px rgba(35,48,42,.04), 0 8px 22px rgba(35,48,42,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{ font-family:var(--fu); color:var(--txt); background:var(--bg); -webkit-font-smoothing:antialiased;
+  min-height:100dvh; overflow-x:hidden; font-size:16px; line-height:1.5; }
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#d7cfba;border-radius:8px;border:2px solid var(--bg)}
+.app{ max-width:1280px; margin:0 auto; padding:14px clamp(12px,2.5vw,26px) 34px; }
+
+/* ===== TOP BAR ===== */
+.topbar{ display:flex; align-items:center; gap:16px; padding:14px 20px;
+  background:var(--green); color:#fff; border-radius:20px; margin-bottom:8px; box-shadow:var(--sh); }
+.brand{ display:flex; align-items:center; gap:13px; min-width:0 }
+.logo{ width:48px;height:48px;border-radius:14px; flex:0 0 auto; background:rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center }
+.logo svg{ width:28px;height:28px }
+.brand b{ font-family:var(--fd); font-weight:800; font-size:20px; display:block; line-height:1.05 }
+.brand span{ font-size:13.5px; color:#d6ecdb }
+.status{ margin-left:auto; display:flex; align-items:center; gap:18px; }
+.conn{ display:flex; align-items:center; gap:9px; background:rgba(255,255,255,.14); padding:8px 14px; border-radius:12px;
+  font-size:14px; font-weight:600 }
+.conn .dot{ width:9px;height:9px;border-radius:50%; background:#8FE6A6; box-shadow:0 0 0 3px rgba(143,230,166,.3) }
+.clock{ text-align:right; line-height:1.15 }
+.clock .t{ font-family:var(--fd); font-weight:800; font-size:22px; }
+.clock .d{ font-size:13px; color:#d6ecdb; text-transform:capitalize }
+
+.hello{ text-align:center; color:var(--txt-2); font-size:14.5px; margin:14px 0 16px; }
+.hello b{ color:var(--green-d); font-weight:700 }
+
+/* ===== TABS ===== */
+.tabs{ display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap; justify-content:center }
+.tab{ font-family:var(--fd); font-weight:700; font-size:15.5px; color:var(--txt-2);
+  background:var(--card); border:2px solid var(--line); padding:12px 20px; border-radius:14px; cursor:pointer;
+  display:flex; align-items:center; gap:9px; transition:.15s }
+.tab:hover{ border-color:var(--green); color:var(--txt) }
+.tab.on{ color:#fff; background:var(--green); border-color:var(--green); box-shadow:0 6px 16px rgba(46,125,70,.28) }
+.tab .em{ font-size:19px; line-height:1 }
+
+/* ===== BIG STATUS CARDS ===== */
+.kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px }
+.kpi{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px; box-shadow:var(--sh);
+  display:flex; align-items:center; gap:16px }
+.kpi .ic{ width:54px;height:54px;border-radius:15px; flex:0 0 auto; display:flex;align-items:center;justify-content:center }
+.kpi .ic svg{ width:28px;height:28px }
+.kpi.g .ic{ background:var(--green-soft); color:var(--green) }
+.kpi.r .ic{ background:var(--red-soft); color:var(--red) }
+.kpi.v .ic{ background:var(--violet-soft); color:var(--violet) }
+.kpi.b .ic{ background:var(--blue-soft); color:var(--blue) }
+.kpi .tx .val{ font-family:var(--fd); font-weight:900; font-size:34px; line-height:1; letter-spacing:-.5px }
+.kpi .tx .val .u{ font-size:16px; color:var(--txt-2); font-weight:700 }
+.kpi .tx .lab{ font-size:14px; color:var(--txt-2); margin-top:4px; font-weight:600 }
+
+/* ===== MAIN GRID ===== */
+.grid{ display:grid; grid-template-columns:1.5fr 1fr; gap:16px; }
+.col{ display:flex; flex-direction:column; gap:16px; min-width:0 }
+.card{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--sh); overflow:hidden }
+.card-h{ display:flex; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid var(--line); background:var(--card-2) }
+.card-h h3{ font-family:var(--fd); font-size:18px; font-weight:800; letter-spacing:-.2px }
+.card-h .ico{ width:34px;height:34px;border-radius:10px; background:var(--green-soft); color:var(--green);
+  display:flex;align-items:center;justify-content:center; flex:0 0 auto }
+.card-h .ico svg{ width:19px;height:19px }
+.card-h .note{ margin-left:auto; font-size:13px; color:var(--muted); font-weight:600 }
+
+/* ===== MAP ===== */
+.map-wrap{ position:relative; height:430px; background:
+  linear-gradient(180deg,#dbead0,#cfe3c4 60%,#c6dcb9);  }
+.map-svg{ position:absolute; inset:0; width:100%; height:100% }
+.fence{ fill:rgba(46,125,70,.05); stroke:var(--green); stroke-width:2.4; stroke-dasharray:3 7; opacity:.55 }
+.paddock{ fill:rgba(255,255,255,.22); stroke:rgba(46,125,70,.28); stroke-width:1.4 }
+.paddock-lab{ fill:#3c5a44; font-family:'Nunito',sans-serif; font-size:13px; font-weight:800 }
+.river{ fill:none; stroke:#7FB4D8; stroke-width:8; stroke-linecap:round; opacity:.65 }
+.node{ position:absolute; transform:translate(-50%,-50%); }
+.node .ring{ width:16px;height:16px;border-radius:50%; background:#fff; border:3px solid var(--blue); box-shadow:0 1px 4px rgba(0,0,0,.18) }
+.node .nl{ position:absolute; left:20px; top:-1px; font-size:11.5px; font-weight:700; color:#2f4a59; white-space:nowrap;
+  background:rgba(255,255,255,.8); padding:2px 7px; border-radius:7px }
+.animal{ position:absolute; transform:translate(-50%,-50%); cursor:pointer; transition:left 3s linear, top 3s linear; z-index:5 }
+.animal .b{ width:26px;height:26px;border-radius:50%; background:var(--green); border:3px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.25);
+  display:flex; align-items:center; justify-content:center; color:#fff; font-family:var(--fd); font-weight:800; font-size:11px }
+.animal[data-st="celo"] .b{ background:var(--violet) }
+.animal[data-st="alerta"] .b{ background:var(--red); animation:beat 1.4s ease-in-out infinite }
+.animal[data-st="parto"] .b{ background:var(--amber); animation:beat 1.8s ease-in-out infinite }
+.animal[data-st="fuera"] .b{ background:var(--red); animation:beat 1.1s ease-in-out infinite }
+@keyframes beat{ 0%,100%{ box-shadow:0 2px 6px rgba(0,0,0,.25), 0 0 0 0 rgba(196,57,43,.5) } 50%{ box-shadow:0 2px 6px rgba(0,0,0,.25), 0 0 0 10px rgba(196,57,43,0) } }
+.animal.sel .b{ outline:3px solid #23302A; outline-offset:2px }
+.animal .tip{ position:absolute; bottom:32px; left:50%; transform:translateX(-50%); background:#fff; border:1px solid var(--line-2);
+  border-radius:11px; padding:8px 12px; font-size:13px; white-space:nowrap; opacity:0; pointer-events:none; transition:.15s; z-index:20;
+  box-shadow:0 10px 24px rgba(0,0,0,.18); font-weight:600; color:var(--txt) }
+.animal:hover .tip{ opacity:1; bottom:34px }
+.legend{ position:absolute; left:16px; bottom:14px; display:flex; gap:8px; flex-wrap:wrap; max-width:62% }
+.legend i{ display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:700; color:var(--txt); font-style:normal;
+  background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:10px; padding:6px 11px }
+.legend i b{ width:13px;height:13px;border-radius:50%; flex:0 0 auto }
+.weather{ position:absolute; right:16px; top:14px; text-align:center; background:rgba(255,255,255,.92); border:1px solid var(--line);
+  border-radius:14px; padding:11px 16px; box-shadow:var(--sh) }
+.weather .tmp{ font-family:var(--fd); font-size:28px; font-weight:900; line-height:1; color:var(--txt) }
+.weather small{ font-size:12px; color:var(--txt-2); font-weight:600 }
+
+/* ===== DAILY SUMMARY ===== */
+#parte{ }
+.parte-h{ display:flex; align-items:center; gap:13px; padding:18px 20px 14px; background:var(--green-soft); border-bottom:1px solid var(--green-soft-2) }
+.ava{ width:46px;height:46px;border-radius:14px; flex:0 0 auto; background:var(--green); color:#fff;
+  display:flex;align-items:center;justify-content:center }
+.ava svg{ width:26px;height:26px }
+.parte-h .pw b{ font-family:var(--fd); font-size:18px; font-weight:800; display:block; line-height:1.1 }
+.parte-h .pw small{ font-size:13px; color:var(--green-d); font-weight:600 }
+.parte-body{ padding:16px 20px 6px; font-size:15.5px; line-height:1.65; color:var(--txt) }
+.parte-body p{ margin-bottom:13px; display:flex; gap:11px; align-items:flex-start }
+.parte-body p .pi{ font-size:19px; line-height:1.3; flex:0 0 auto }
+.parte-body p .pt{ flex:1 }
+.parte-body .hl{ color:var(--green-d); font-weight:700 }
+.parte-body .hlr{ color:var(--red); font-weight:700 } .parte-body .hla{ color:var(--amber); font-weight:700 }
+.parte-body b{ font-weight:800 }
+.parte-foot{ border-top:1px solid var(--line); padding:14px 20px; display:flex; gap:10px; flex-wrap:wrap; background:var(--card-2) }
+.chip{ font-size:13.5px; font-weight:700; color:var(--txt-2); background:#fff; border:1px solid var(--line); padding:7px 13px; border-radius:11px }
+.chip b{ color:var(--green-d) }
+
+/* ===== ATTENTION LIST ===== */
+.feed{ padding:8px 10px 10px }
+.alert{ display:flex; gap:14px; padding:14px 13px; border-radius:14px; margin:6px 4px; align-items:center;
+  border:1px solid var(--line); background:var(--card-2) }
+.alert .ai{ width:46px;height:46px;border-radius:13px; flex:0 0 auto; display:flex;align-items:center;justify-content:center; font-size:24px }
+.alert.red .ai{ background:var(--red-soft) } .alert.amber .ai{ background:var(--amber-soft) }
+.alert.violet .ai{ background:var(--violet-soft) } .alert.blue .ai{ background:var(--blue-soft) }
+.alert.green .ai{ background:var(--green-soft) }
+.alert .ax{ flex:1; min-width:0 }
+.alert .ax .at{ font-size:15.5px; font-weight:800; font-family:var(--fd); line-height:1.2 }
+.alert .ax .ad{ font-size:13.5px; color:var(--txt-2); margin-top:3px; line-height:1.4 }
+.alert .ax .am{ font-size:12.5px; color:var(--muted); margin-top:5px; font-weight:600 }
+.alert .badge{ font-size:12px; font-weight:800; padding:6px 12px; border-radius:10px; white-space:nowrap; font-family:var(--fd) }
+.badge.r{ background:var(--red); color:#fff } .badge.a{ background:var(--amber); color:#fff }
+.badge.v{ background:var(--violet); color:#fff } .badge.b{ background:var(--blue); color:#fff }
+.badge.g{ background:var(--green); color:#fff }
+
+/* ===== HERD TABLE ===== */
+.tbl{ width:100%; border-collapse:collapse; font-size:14.5px }
+.tbl thead th{ text-align:left; font-size:13px; font-weight:800; font-family:var(--fd); color:var(--txt-2);
+  padding:13px 18px; border-bottom:2px solid var(--line); background:var(--card-2) }
+.tbl tbody td{ padding:13px 18px; border-bottom:1px solid var(--line) }
+.tbl tbody tr{ cursor:pointer; transition:.12s }
+.tbl tbody tr:hover{ background:var(--green-soft) }
+.tbl tbody tr.sel{ background:var(--green-soft-2) }
+.tbl .id{ font-family:var(--fd); font-weight:800; font-size:16px }
+.tbl .nm{ color:var(--txt-2); font-size:13.5px }
+.st{ display:inline-flex; align-items:center; gap:9px; font-size:14.5px; font-weight:700 }
+.st .d{ width:13px;height:13px;border-radius:50%; flex:0 0 auto }
+.st.ok .d{ background:var(--green) } .st.celo .d{ background:var(--violet) }
+.st.alerta .d{ background:var(--red) } .st.parto .d{ background:var(--amber) } .st.fuera .d{ background:var(--red) }
+.bat{ display:inline-flex; align-items:center; gap:9px; font-size:14px; font-weight:700; color:var(--txt-2) }
+.bat .bar{ width:46px; height:9px; border-radius:5px; background:var(--line); overflow:hidden }
+.bat .bar i{ display:block; height:100%; background:var(--green) }
+.bat.low .bar i{ background:var(--amber) }
+
+/* ===== SENSORS ===== */
+.sensors{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; padding:18px }
+.sen{ background:var(--card-2); border:1px solid var(--line); border-radius:15px; padding:17px 18px }
+.sen .top{ display:flex; align-items:center; justify-content:space-between }
+.sen .top b{ font-family:var(--fd); font-size:16.5px; font-weight:800 }
+.sen .top .tag{ font-size:13px; font-weight:800; font-family:var(--fd); padding:5px 12px; border-radius:10px }
+.sen .top .tag.ok{ background:var(--green-soft); color:var(--green-d) }
+.sen .top .tag.dry{ background:var(--amber-soft); color:var(--amber) }
+.sen .big{ font-family:var(--fd); font-weight:900; font-size:32px; margin:10px 0 4px; letter-spacing:-.5px }
+.sen .big .u{ font-size:16px; color:var(--txt-2); font-weight:700 }
+.gauge{ height:11px; border-radius:7px; background:var(--line); overflow:hidden; margin-top:6px }
+.gauge i{ display:block; height:100%; border-radius:7px; background:var(--green); transition:width 1s }
+.gauge.dry i{ background:var(--amber) }
+.sen .note{ font-size:13.5px; color:var(--txt-2); margin-top:11px; font-weight:600 }
+.pasto-bar{ display:flex; gap:5px; margin-top:12px; height:30px }
+.pasto-bar i{ flex:1; border-radius:5px }
+
+/* ===== explainer / footer ===== */
+.explain{ background:var(--blue-soft); border:1px solid #c4ddf0; border-radius:14px; padding:13px 18px; margin-top:16px;
+  font-size:14.5px; color:#234b6b; display:flex; gap:11px; align-items:flex-start; font-weight:500 }
+.explain .pi{ font-size:20px; flex:0 0 auto }
+.foot{ text-align:center; color:var(--muted); font-size:13px; margin-top:24px; line-height:1.7; font-weight:600 }
+.foot b{ color:var(--txt) }
+.foot .sep{ opacity:.4; margin:0 7px }
+
+[data-view]{ display:none } [data-view].on{ display:block; animation:fade .35s ease }
+@keyframes fade{ from{opacity:0; transform:translateY(6px)} to{opacity:1} }
+.soon-wrap{ padding:54px 24px; text-align:center; color:var(--txt-2) }
+.soon-wrap .ic{ width:70px;height:70px;border-radius:20px; margin:0 auto 16px; background:var(--green-soft); color:var(--green);
+  display:flex;align-items:center;justify-content:center }
+.soon-wrap h2{ font-family:var(--fd); color:var(--txt); font-size:23px; font-weight:800; margin-bottom:10px }
+.soon-wrap p{ max-width:480px; margin:0 auto; font-size:15px; line-height:1.6 }
+
+@media(max-width:1000px){ .kpis{ grid-template-columns:repeat(2,1fr) } .grid{ grid-template-columns:1fr } .map-wrap{ height:380px } }
+@media(max-width:620px){ .kpis{ grid-template-columns:1fr } .status .clock{ display:none } .sensors{ grid-template-columns:1fr } .legend{ max-width:100% } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== TOP BAR ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 11c0-3 2-5 5-5 1.5 0 2.5.6 3 1.5C12.5 6.6 13.5 6 15 6c3 0 5 2 5 5 0 4-4 7-8 7s-8-3-8-7Z"/>
+          <path d="M9 9.5v.01M15 9.5v.01M10.5 14c.8.7 2.2.7 3 0"/>
+        </svg>
+      </div>
+      <div>
+        <b>Ganadería Inteligente</b>
+        <span>Estancia La Querencia</span>
+      </div>
+    </div>
+    <div class="status">
+      <div class="conn"><span class="dot"></span>Todo conectado</div>
+      <div class="clock">
+        <div class="t" id="clock">--:--</div>
+        <div class="d" id="date">—</div>
+      </div>
+    </div>
+  </header>
+
+  <p class="hello">Así se vería el sistema funcionando en su campo. <b>Toque los botones de arriba</b> para ver cada parte.</p>
+
+  <!-- ===================== TABS ===================== -->
+  <nav class="tabs">
+    <button class="tab on" data-tab="ganaderia"><span class="em">🐄</span> Mis animales</button>
+    <button class="tab" data-tab="cultivos"><span class="em">💧</span> Riego y suelo</button>
+    <button class="tab" data-tab="pastos"><span class="em">🌱</span> Estado de los pastos</button>
+  </nav>
+
+  <!-- ===================== VIEW: GANADERÍA ===================== -->
+  <section data-view="ganaderia" class="on">
+
+    <div class="kpis">
+      <div class="kpi g">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div class="tx"><div class="val">209</div><div class="lab">Animales bien</div></div>
+      </div>
+      <div class="kpi r">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5M12 17v.01"/></svg></div>
+        <div class="tx"><div class="val" id="k-al">3</div><div class="lab">Necesitan atención hoy</div></div>
+      </div>
+      <div class="kpi v">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg></div>
+        <div class="tx"><div class="val">11</div><div class="lab">Vacas en celo (7 días)</div></div>
+      </div>
+      <div class="kpi b">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M5 9l2.5 2.5M2 16h4"/><circle cx="12" cy="14" r="3.2"/></svg></div>
+        <div class="tx"><div class="val">214</div><div class="lab">Total con collar</div></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <div class="col">
+        <div class="card">
+          <div class="card-h">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <h3>Dónde está cada animal</h3>
+            <span class="note">se actualiza solo</span>
+          </div>
+          <div class="map-wrap" id="map">
+            <svg class="map-svg" viewBox="0 0 600 430" preserveAspectRatio="none">
+              <polygon class="fence" points="30,40 560,30 575,255 530,400 70,390 25,215"/>
+              <rect class="paddock" x="60" y="72" width="225" height="145" rx="10"/>
+              <rect class="paddock" x="305" y="62" width="230" height="155" rx="10"/>
+              <rect class="paddock" x="72" y="238" width="210" height="138" rx="10"/>
+              <rect class="paddock" x="305" y="238" width="220" height="142" rx="10"/>
+              <path class="river" d="M25,215 C150,205 200,265 290,255 C400,243 470,305 575,255"/>
+              <text class="paddock-lab" x="76" y="96">Potrero Norte</text>
+              <text class="paddock-lab" x="320" y="86">Potrero Este</text>
+              <text class="paddock-lab" x="88" y="262">Potrero Sur</text>
+              <text class="paddock-lab" x="320" y="262">La Aguada</text>
+            </svg>
+            <div class="weather">
+              <div class="tmp"><span id="w-tmp">31</span>°</div>
+              <small>Soleado<br>viento suave</small>
+            </div>
+            <div class="legend">
+              <i><b style="background:#2E7D46"></b>Está bien</i>
+              <i><b style="background:#7A57C2"></b>En celo</i>
+              <i><b style="background:#C9851B"></b>Por parir</i>
+              <i><b style="background:#C4392B"></b>Atención urgente</i>
+              <i><b style="background:#2C76B8"></b>Sensor de agua</i>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+            <h3>Lista de animales</h3>
+            <span class="note">toque uno para ubicarlo</span>
+          </div>
+          <div style="max-height:260px; overflow-y:auto">
+            <table class="tbl">
+              <thead><tr><th>Animal</th><th>Cómo está</th><th>Qué hace</th><th>Collar (carga)</th></tr></thead>
+              <tbody id="herd"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="col">
+        <div class="card" id="parte">
+          <div class="parte-h">
+            <div class="ava"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-4.1A8.4 8.4 0 1 1 21 11.5Z"/></svg></div>
+            <div class="pw">
+              <b>Resumen de hoy</b>
+              <small>Le llega a su WhatsApp cada mañana</small>
+            </div>
+          </div>
+          <div class="parte-body" id="parte-body"></div>
+          <div class="parte-foot">
+            <span class="chip">Animales bien: <b>209</b></span>
+            <span class="chip">Para revisar hoy: <b>3</b></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <span class="ico" style="background:var(--amber-soft);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5M12 17v.01"/></svg></span>
+            <h3>Lo que necesita su atención</h3>
+          </div>
+          <div class="feed" id="feed"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VIEW: RIEGO Y SUELO ===================== -->
+  <section data-view="cultivos">
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi b"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg></div><div class="tx"><div class="val">2</div><div class="lab">Lotes que piden riego</div></div></div>
+      <div class="kpi g"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><div class="tx"><div class="val">4</div><div class="lab">Lotes con buena humedad</div></div></div>
+      <div class="kpi v"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div><div class="tx"><div class="val">18<span class="u">%</span></div><div class="lab">Menos agua gastada</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <span class="ico" style="background:var(--blue-soft);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg></span>
+        <h3>Humedad de la tierra, lote por lote</h3>
+        <span class="note">los sensores miden solos</span>
+      </div>
+      <div class="sensors" id="sensors"></div>
+    </div>
+    <div class="explain"><span class="pi">💡</span><div>El sistema le avisa <b>qué lote regar y cuándo</b>. Así no riega de más donde no hace falta — eso es lo que ahorra agua y combustible de las bombas.</div></div>
+  </section>
+
+  <!-- ===================== VIEW: PASTOS ===================== -->
+  <section data-view="pastos">
+    <div class="card">
+      <div class="card-h">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c0-6 2-9 5-11M12 22c0-6-2-9-5-11M12 22V8"/></svg></span>
+        <h3>Cómo está el pasto en cada parte del campo</h3>
+        <span class="note">visto desde el satélite</span>
+      </div>
+      <div class="sensors" id="pastos"></div>
+    </div>
+    <div class="explain"><span class="pi">💡</span><div>El color le dice dónde el pasto está <b>verde y sano</b> (verde) y dónde está <b>gastado o seco</b> (amarillo o rojo) — sin tener que recorrer todo el campo a caballo. Útil para decidir a qué potrero mover los animales.</div></div>
+  </section>
+
+  <div class="foot">
+    <b>Demostración con datos de ejemplo.</b> El sistema funciona con equipos que se consiguen en Santa Cruz.
+    <span class="sep">·</span> Collares GPS · sensores · aviso por WhatsApp
+    <span class="sep">·</span> Una solución de <b>Noxis AI</b>
+  </div>
+</div>
+
+<script>
+/* ---------- datos de ejemplo ---------- */
+const animals = [
+  {id:'47', nm:'Vaca Campera',  st:'alerta', x:18, y:34, act:'5 horas sin moverse', loc:'Potrero Norte', bat:64},
+  {id:'112',nm:'Vaca Pintada',  st:'celo',   x:64, y:28, act:'señales de celo',      loc:'Potrero Este',  bat:88},
+  {id:'203',nm:'Toro Imperial', st:'ok',     x:24, y:70, act:'pastando tranquilo',    loc:'Potrero Sur',   bat:91},
+  {id:'318',nm:'Vaca Lucero',   st:'parto',  x:70, y:66, act:'a punto de parir',      loc:'La Aguada',     bat:73},
+  {id:'56', nm:'Vaca Morena',   st:'ok',     x:40, y:42, act:'rumiando',              loc:'Potrero Norte', bat:97},
+  {id:'221',nm:'Vaquillona',    st:'fuera',  x:90, y:14, act:'salió del alambrado',   loc:'cerca de la ruta',bat:55},
+  {id:'89', nm:'Vaca Estrella', st:'ok',     x:52, y:78, act:'tomando agua',          loc:'La Aguada',     bat:82},
+  {id:'134',nm:'Vaca Negra',    st:'ok',     x:80, y:52, act:'pastando tranquila',    loc:'Potrero Este',  bat:90},
+  {id:'177',nm:'Vaca Canela',   st:'celo',   x:34, y:60, act:'señales de celo',       loc:'Potrero Sur',   bat:78},
+  {id:'12', nm:'Toro Relámpago',st:'ok',     x:58, y:50, act:'caminando',             loc:'Potrero Este',  bat:94},
+];
+const nodes = [ {x:30,y:24,n:'Sensor Norte'}, {x:62,y:84,n:'Sensor Aguada'} ];
+const stLabel = {ok:'Está bien', celo:'En celo', alerta:'Atención urgente', parto:'Por parir', fuera:'Fuera del campo'};
+
+const map = document.getElementById('map');
+nodes.forEach(nd=>{ const e=document.createElement('div'); e.className='node'; e.style.left=nd.x+'%'; e.style.top=nd.y+'%';
+  e.innerHTML='<div class="ring"></div><span class="nl">'+nd.n+'</span>'; map.appendChild(e); });
+const animalEls={};
+animals.forEach(a=>{ const e=document.createElement('div'); e.className='animal'; e.dataset.st=a.st; e.dataset.id=a.id;
+  e.style.left=a.x+'%'; e.style.top=a.y+'%';
+  e.innerHTML='<div class="b">'+a.id+'</div><div class="tip">N.º '+a.id+' · '+a.nm+' — '+stLabel[a.st]+'</div>';
+  e.onclick=()=>selectAnimal(a.id); map.appendChild(e); animalEls[a.id]=e; });
+
+const herd=document.getElementById('herd');
+function batClass(b){return b<70?'low':''}
+function render(){
+  herd.innerHTML = animals.map(a=>`
+    <tr data-id="${a.id}" onclick="selectAnimal('${a.id}')">
+      <td><span class="id">N.º ${a.id}</span><br><span class="nm">${a.nm}</span></td>
+      <td><span class="st ${a.st}"><span class="d"></span>${stLabel[a.st]}</span></td>
+      <td style="color:var(--txt-2)">${a.act}</td>
+      <td><span class="bat ${batClass(a.bat)}"><span class="bar"><i style="width:${a.bat}%"></i></span>${a.bat}%</span></td>
+    </tr>`).join('');
+}
+render();
+function selectAnimal(id){
+  document.querySelectorAll('.animal').forEach(e=>e.classList.toggle('sel', e.dataset.id===id));
+  document.querySelectorAll('#herd tr').forEach(r=>r.classList.toggle('sel', r.dataset.id===id));
+  const el=animalEls[id]; if(el) el.scrollIntoView({block:'nearest'});
+}
+
+/* ---------- reloj ---------- */
+const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function tick(){ const d=new Date(); const p=n=>String(n).padStart(2,'0');
+  document.getElementById('clock').textContent=`${p(d.getHours())}:${p(d.getMinutes())}`;
+  document.getElementById('date').textContent=`${dias[d.getDay()]} ${d.getDate()} de ${meses[d.getMonth()]}`;
+}
+tick(); setInterval(tick,1000);
+
+/* ---------- resumen del día (aparece línea por línea) ---------- */
+const parte = [
+  {i:'👋', t:'Buenos días. Hoy <b>209</b> de sus 214 animales están bien.'},
+  {i:'🔴', t:'<span class="hlr">La vaca N.º 47</span> lleva <b>5 horas sin moverse</b> en el Potrero Norte. Podría estar enferma. <span class="hlr">Conviene ir a verla hoy.</span>'},
+  {i:'🟠', t:'<span class="hla">La vaca N.º 318</span> está <b>por parir</b> (en unas 6 a 10 horas). Avise al encargado de la noche.'},
+  {i:'🟣', t:'<span class="hl">Las vacas N.º 112 y N.º 177</span> están <b>en celo</b>. Buen momento para inseminar en las próximas horas.'},
+  {i:'🔴', t:'<span class="hlr">La vaquillona N.º 221</span> salió del alambrado de madrugada. Está a unos <b>340 metros</b>, cerca de la ruta.'},
+  {i:'💧', t:'El Lote de Soja A está <b>seco</b> y conviene regarlo hoy. El resto del campo, sin novedad.'},
+];
+const pbody=document.getElementById('parte-body');
+let pi=0;
+function showLine(){
+  if(pi>=parte.length) return;
+  const it=parte[pi]; const p=document.createElement('p');
+  p.innerHTML=`<span class="pi">${it.i}</span><span class="pt">${it.t}</span>`;
+  pbody.appendChild(p); pi++;
+  setTimeout(showLine, 850);
+}
+setTimeout(showLine, 500);
+
+/* ---------- lista de atención ---------- */
+const feed=document.getElementById('feed');
+const items=[
+  {k:'red',ic:'🔴',t:'Vaca N.º 47 sin moverse',d:'5 horas quieta en el Potrero Norte. Puede estar enferma.',m:'Ir a revisar hoy',badge:'Urgente',b:'r'},
+  {k:'amber',ic:'🟠',t:'Vaca N.º 318 por parir',d:'Inquieta y apartada. Pariría en 6 a 10 horas.',m:'Avisar al encargado',badge:'Atención',b:'a'},
+  {k:'red',ic:'🔴',t:'Vaquillona N.º 221 fuera del campo',d:'Cruzó el alambrado. Está cerca de la ruta.',m:'Ir a buscarla',badge:'Urgente',b:'r'},
+  {k:'violet',ic:'🟣',t:'Vaca N.º 112 en celo',d:'Buen momento para inseminar.',m:'Hoy',badge:'Celo',b:'v'},
+  {k:'blue',ic:'💧',t:'Lote de Soja A está seco',d:'Conviene regar hoy a la tarde.',m:'Regar',badge:'Riego',b:'b'},
+];
+feed.innerHTML = items.map(a=>`
+  <div class="alert ${a.k}">
+    <div class="ai">${a.ic}</div>
+    <div class="ax"><div class="at">${a.t}</div><div class="ad">${a.d}</div><div class="am">👉 ${a.m}</div></div>
+    <span class="badge ${a.b}">${a.badge}</span>
+  </div>`).join('');
+
+/* ---------- los animales se mueven despacio ---------- */
+function jitter(){
+  animals.forEach(a=>{
+    if(a.st==='fuera') return;
+    const nx=Math.max(5,Math.min(93, a.x+(Math.random()*3-1.5)));
+    const ny=Math.max(9,Math.min(88, a.y+(Math.random()*3-1.5)));
+    a.x=nx; a.y=ny; const el=animalEls[a.id]; el.style.left=nx+'%'; el.style.top=ny+'%';
+  });
+  document.getElementById('w-tmp').textContent=31+Math.round(Math.random()*2);
+}
+setInterval(jitter, 3200);
+
+/* ---------- humedad del suelo ---------- */
+const lotes=[
+  {n:'Lote de Soja A', s:31, dry:true, note:'Está seco. Conviene regar hoy a la tarde.'},
+  {n:'Lote de Soja B', s:48, dry:false, note:'Bien. No necesita riego.'},
+  {n:'Lote de Maíz', s:29, dry:true, note:'Bajo. Regar mañana temprano.'},
+  {n:'Pasto del Norte', s:52, dry:false, note:'Bien húmedo después de la lluvia.'},
+];
+document.getElementById('sensors').innerHTML = lotes.map(l=>`
+  <div class="sen">
+    <div class="top"><b>${l.n}</b><span class="tag ${l.dry?'dry':'ok'}">${l.dry?'Seco':'Bien'}</span></div>
+    <div class="big">${l.s}<span class="u">% de humedad</span></div>
+    <div class="gauge ${l.dry?'dry':''}"><i style="width:${l.s}%"></i></div>
+    <div class="note">${l.note}</div>
+  </div>`).join('');
+
+/* ---------- estado del pasto ---------- */
+const zonas=[
+  {n:'Pasto del Norte', lab:'Pasto sano y verde', col:'#2E7D46', cells:[1,1,1,.9,1,1,.9,1]},
+  {n:'Pasto del Sur', lab:'Pasto regular', col:'#7BB661', cells:[.9,.7,.9,.6,.8,.7,.6,.8]},
+  {n:'Potrero Este', lab:'Empezando a gastarse', col:'#C9851B', cells:[.6,.5,.7,.4,.6,.5,.4,.6]},
+  {n:'Reserva Oeste', lab:'Gastado — conviene descansarlo', col:'#C4392B', cells:[.4,.3,.5,.2,.4,.3,.2,.3]},
+];
+function pcol(v){ if(v>=.85)return '#2E7D46'; if(v>=.65)return '#7BB661'; if(v>=.45)return '#C9851B'; return '#C4392B'; }
+document.getElementById('pastos').innerHTML = zonas.map(z=>{
+  const bar=z.cells.map(v=>`<i style="background:${pol_or(v)}"></i>`).join('');
+  return `<div class="sen">
+    <div class="top"><b>${z.n}</b><span class="tag" style="background:${z.col}22;color:${z.col}">${z.lab}</span></div>
+    <div class="pasto-bar">${bar}</div>
+    <div class="note">Cada cuadrito es un pedazo de ese potrero visto desde arriba.</div>
+  </div>`;
+}).join('');
+function pol_or(v){ return pcol(v); }
+
+/* ---------- pestañas ---------- */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    const v=t.dataset.tab;
+    document.querySelectorAll('[data-view]').forEach(s=>s.classList.toggle('on', s.dataset.view===v));
+  };
+});
+</script>
+</body>
+</html>
