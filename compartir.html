@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Instalar Mi Estancia en el celular</title>
+<style>
+  :root{ --green:#2E7D46; --green-d:#1F6235; --bg:#F4F1E8; --txt:#23302A; --txt-2:#5A675F; --line:#E2DCCB; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--txt);
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:24px; max-width:560px; width:100%; overflow:hidden;
+    box-shadow:0 24px 60px rgba(35,48,42,.18); }
+  .hd{ background:var(--green); color:#fff; padding:26px 30px; text-align:center }
+  .hd h1{ font-size:24px; font-weight:800; letter-spacing:-.3px }
+  .hd p{ color:#d6ecdb; font-size:15px; margin-top:6px }
+  .body{ padding:28px 30px 30px; text-align:center }
+  .qr{ width:280px; height:280px; margin:0 auto 18px; border:1px solid var(--line); border-radius:16px; padding:12px; background:#fff;
+    display:flex; align-items:center; justify-content:center }
+  .qr img{ width:100%; height:100% }
+  a.url{ display:block; font-size:14px; color:var(--green-d); word-break:break-all; background:#EEF6F0; border:1px solid #cfe6d6;
+    border-radius:10px; padding:11px 12px; margin-bottom:22px; text-decoration:none; font-weight:700 }
+  ol{ text-align:left; max-width:430px; margin:0 auto; padding-left:4px; list-style:none; counter-reset:s }
+  ol li{ counter-increment:s; position:relative; padding:11px 0 11px 46px; border-bottom:1px dashed var(--line); font-size:15.5px; line-height:1.45 }
+  ol li:last-child{ border-bottom:none }
+  ol li::before{ content:counter(s); position:absolute; left:0; top:9px; width:30px; height:30px; border-radius:50%;
+    background:var(--green); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:15px }
+  ol li b{ font-weight:800 } ol li .em{ font-size:18px }
+  .foot{ margin-top:20px; font-size:12.5px; color:#86927F } .foot b{ color:var(--txt) }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="hd">
+      <h1>📲 Mi Estancia en el celular</h1>
+      <p>Escaneá este código con la cámara del teléfono</p>
+    </div>
+    <div class="body">
+      <div class="qr">
+        <img alt="Código QR" src="https://api.qrserver.com/v1/create-qr-code/?size=560x560&margin=10&data=https%3A%2F%2Ftatoroca.github.io%2Fmi-estancia%2F" />
+      </div>
+      <a class="url" href="https://tatoroca.github.io/mi-estancia/">tatoroca.github.io/mi-estancia</a>
+      <ol>
+        <li><span class="em">📷</span> Apuntá la <b>cámara del celular</b> al código y tocá el enlace que aparece.</li>
+        <li>Se abre la app <b>Mi Estancia</b>.</li>
+        <li>Menú del navegador (⋮ o compartir) → <b>"Agregar a pantalla de inicio" / "Instalar app"</b>.</li>
+        <li>Listo: queda el ícono en el celular y <b>abre sin internet</b>. ✅</li>
+      </ol>
+      <div class="foot">Una solución <b>Noxis AI</b> · Ganadería Inteligente</div>
+    </div>
+  </div>
+</body>
+</html>
